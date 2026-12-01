@@ -9,9 +9,17 @@ import evdev
 from evdev import ecodes
 import numpy as np
 from openwakeword.model import Model
+import fcntl
 
+lock_file = open("/tmp/cephalon_atlas.lock", "w")
+try:
+    fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except BlockingIOError:
+    print("⚠️ Cephalon/Atlas is already running (run 'atlas-stop' or 'atlas-logs' to view it).")
+    sys.exit(0)
 
-WAKE_WORD = "hey_jarvis"
+WAKE_WORD = os.path.expanduser("~/CephalonAI/wakeword/Hey_Atlas.onnx")  # Match your exact .onnx filename
+WAKE_WORD_NAME = os.path.splitext(os.path.basename(WAKE_WORD))[0]
 THRESHOLD = 0.5
 PTT_KEY = ecodes.KEY_RIGHTCTRL  # Match your detected PTT key
 PIPER_MODEL = os.path.expanduser("~/.local/share/piper-voices/vasco.onnx")
@@ -118,7 +126,7 @@ def stop_mic(proc):
 
 mic = start_mic()
 if mic:
-    print(f"👂 Listening for '{WAKE_WORD}', hold [Right Ctrl], or type below...")
+    print(f"👂 Listening for '{WAKE_WORD_NAME}', hold [Right Ctrl], or type below...")
 else:
     print("⚠️ No microphone detected — running in typed-prompt mode (auto-checking mic)...")
 
@@ -133,7 +141,7 @@ try:
             last_mic_check = time.time()
             mic = start_mic()
             if mic:
-                print(f"\n🎙️ Microphone detected! Listening for '{WAKE_WORD}' or hold [Right Ctrl]...")
+                print(f"\n🎙️ Microphone detected! Listening for '{WAKE_WORD_NAME}' or hold [Right Ctrl]...")
 
         if mic:
             raw = bytearray()
@@ -149,38 +157,40 @@ try:
                 mic = None
             else:
                 audio = np.frombuffer(raw, dtype=np.int16)
-                score = oww.predict(audio)[WAKE_WORD]
+                score = oww.predict(audio)[WAKE_WORD_NAME]
                 vol = int(np.abs(audio).mean())
                 bar = "█" * int(score * 20)
                 print(f"\rMic Vol: {vol:<4} | Confidence: {score:.2f} | {bar:<20}", end="", flush=True)
         else:
             select.select([sys.stdin], [], [], 0.1)
 
-        # Path C: Typed Prompt in Terminal (MUST unpack rlist from select!)
-        rlist, _, _ = select.select([sys.stdin], [], [], 0.0)
-        if rlist:
-            typed_text = sys.stdin.readline().strip()
-            if typed_text:
-                print("\n⌨️ Typed prompt received...")
-                stop_mic(mic)
-                safe_text = typed_text.replace('"', '\\"')
-                res = subprocess.run(
-                    ["bash", "-ic", f'cephalonvc --text "{safe_text}"'],
-                    env={**os.environ, "NO_FASTFETCH": "1"}
-                )
-                if res.returncode == 99:
-                    print("\n🛑 Shutdown command received. Exiting...")
-                    break
-                oww.reset()
-                mic = start_mic()
-                print(f"\n👂 Ready for '{WAKE_WORD}', [Right Ctrl], or typed prompt...")
+        # Path C: Typed Prompt in Terminal (only active when launched in an interactive terminal)
+        if sys.stdin.isatty():
+            rlist, _, _ = select.select([sys.stdin], [], [], 0.0)
+            if rlist:
+                typed_text = sys.stdin.readline().strip()
+                if typed_text:
+                    print("\n⌨️ Typed prompt received...")
+                    stop_mic(mic)
+                    safe_text = typed_text.replace('"', '\\"')
+                    res = subprocess.run(
+                        ["bash", "-c", f'source ~/.bashrc && cephalonvc --text "{safe_text}"'],
+                        env={**os.environ, "NO_FASTFETCH": "1"}
+                    )
+                    if res.returncode == 99:
+                        print("\n🛑 Voice shutdown command received. Exiting...")
+                        stop_mic(mic)
+                        sys.exit(99)
+                    oww.reset()
+                    mic = start_mic()
+                    print(f"\n👂 Ready for '{WAKE_WORD_NAME}', [Right Ctrl], or typed prompt...")
 
         # Path A: Instant Hold-to-Speak
         if mic and ptt_pressed():
             print("\n\n🎙️ PTT held! Recording immediately...")
             stop_mic(mic)
             res = subprocess.run(
-                ["bash", "-ic", "cephalonvc cephalon --now"],
+                ["bash", "-c", "source ~/.bashrc && cephalonvc"],
                 env={**os.environ, "NO_FASTFETCH": "1"}
             )
             if res.returncode == 99:
@@ -188,25 +198,26 @@ try:
                 break
             oww.reset()
             mic = start_mic()
-            print(f"\n👂 Listening for '{WAKE_WORD}', hold [Right Ctrl], or type below...")
+            print(f"\n👂 Listening for '{WAKE_WORD_NAME}', hold [Right Ctrl], or type below...")
 
         # Path B: Hands-free Wake Word
         elif mic and score >= THRESHOLD:
-            print(f"\n\n✨ '{WAKE_WORD}' detected! Launching voicechat...")
-            stop_mic(mic)
+            print(f"\n\n✨ '{WAKE_WORD_NAME}' detected! Launching hands-free voicechat...")
             ack = random.choice(WAKE_RESPONSES)
             print(f"🤖 {ack}")
             speak(ack)
             res = subprocess.run(
-                ["bash", "-ic", "cephalonvc"],
+                ["bash", "-c", "source ~/.bashrc && cephalonvc cephalon --auto"],
                 env={**os.environ, "NO_FASTFETCH": "1"}
             )
             if res.returncode == 99:
                 print("\n🛑 Voice shutdown command received. Exiting...")
+                exit_code = 99
                 break
             oww.reset()
             mic = start_mic()
-            print(f"\n👂 Listening for '{WAKE_WORD}', hold [Right Ctrl], or type below...")
+            print(f"\n👂 Listening for '{WAKE_WORD_NAME}', hold [Right Ctrl], or type below...")
+
 except KeyboardInterrupt:
     print("\n\n🛑 Stopping listener.")
 finally:

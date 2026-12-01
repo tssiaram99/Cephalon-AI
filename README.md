@@ -9,35 +9,46 @@ The current features include:
       
   2 - Speech to text using WhisperSTT
   
-      - A wake word to start conversation
       - Speech to text for prompting
       - Custom voice commands (these bypass the AI and preform commands directly)
 
-  3 - Automatic microphone detection
+  3 - Custom wake word activation using OpenWakeWord
   
-      - falling back to text input if no mic is detected
+  4 - Automatic microphone detection
+  
+      - falling back to text input if no microphone is detected
 
-  4 - Three operation modes
+  5 - Three operation modes
   
       - Wake word activation
       - Hold to speak
       - Text input
 
-  5 - Animated equalizer when AI is responding
+  6 - Animated equalizer when AI is responding
+  
+      - Only in the terminal
 
-  6 - Custom startup greetings and wake responses
+  7 - Custom startup greetings and wake responses
 
-  7 - Three turn rolling context memory
+  8 - Three turn rolling context memory
   
       - Stored the last three responses in a .txt file that the AI reviews and updates on each turn
       - This can be cleared at any point manually or via custom voice commands
-
-Future features:
-
-  1 - Hands free operation using the wake word mode
+      
+  9 - Hands free operation using the wake word mode
   
-      - record_auto.py is currently not being used
+      - Wake word activation is now hands free
+      - The microphone auto calibrates to the rooms noise floor and send the prompt after 1.4 seconds of silence
+      
+ 10 - Start up at login
+    
+      - Now runs as a systemd service and starts at login
+      - Ollama pre loads the model into memory for a fast first response
+      
+ 11 - Terminal/systemd handoff
 
-  2 - Start up at login 
-
-  3 - More as Ideas flow in
+      - Clean handoff from the systemd service to the terminal and back again
+      
+ 12 - Live logs for the systemd service
+        
+      - While the systemd service is running you can run a command to stream the logs to the terminal

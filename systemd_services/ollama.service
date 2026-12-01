@@ -1,0 +1,15 @@
+[Unit]
+Description=Ollama Service (Vulkan iGPU)
+After=network-online.target
+
+[Service]
+ExecStart=%h/.local/bin/ollama serve
+ExecStartPost=-/bin/sh -c 'for i in $(seq 1 15); do %h/.local/bin/ollama list >/dev/null 2>&1 && break; sleep 1; done; %h/.local/bin/ollama run cephalon "" >/dev/null 2>&1'
+Restart=always
+RestartSec=3
+Environment="OLLAMA_VULKAN=1"
+Environment="OLLAMA_IGPU_ENABLE=1"
+Environment="OLLAMA_KEEP_ALIVE=30m"
+
+[Install]
+WantedBy=default.target

@@ -24,15 +24,22 @@ if [ -d ~/.bashrc.d ]; then
 fi
 unset rc
 alias fastfetch='/usr/bin/fastfetch'
-alias jarvis='sg input -c "~/CephalonAI/wakeword/.venv/bin/python ~/CephalonAI/wakeword/listen.py"'
+alias atlas='systemctl --user stop atlas.service; pkill -f "CephalonAI/wakeword/listen.py" 2>/dev/null; sleep 0.5; sg input -c "~/CephalonAI/wakeword/.venv/bin/python ~/CephalonAI/wakeword/listen.py"; systemctl --user start atlas.service'
 alias vcreset='echo "No prior context." > ~/ollama_summary.txt && echo "🧹 Voice chat context reset."'
 alias vcsum='echo -e "🧠 Current Context Summary:\n" && cat ~/ollama_summary.txt'
+alias atlas-start='systemctl --user start atlas.service'
+alias atlas-stop='systemctl --user stop atlas.service'
+alias atlas-restart='systemctl --user restart atlas.service'
+alias atlas-logs='journalctl --user -u atlas.service -f'
+
 
 if [[ $- == *i* ]] && [ -z "$NO_FASTFETCH" ]; then
     fastfetch
 fi
 
 export OLLAMA_API_BASE=http://127.0.0.1:11434
+export OLLAMA_VULKAN=1
+export OLLAMA_IGPU_ENABLE=1
 eval "$(uv generate-shell-completion bash)"
 
 cephalonvc() {
@@ -46,7 +53,7 @@ cephalonvc() {
 
     if ! pgrep -x "ollama" > /dev/null; then
         echo "Starting Ollama background service..."
-        brew services start ollama > /dev/null 2>&1
+        systemctl --user start ollama.service > /dev/null 2>&1
         sleep 2
     fi
 
@@ -57,7 +64,7 @@ cephalonvc() {
         PROMPT="${*:2}"
     else
         OLLAMA_MODEL="${1:-cephalon}"
-        sg input -c "python3 \"$HOME/CephalonAI/ptt_record.py\" \"$TMP_WAV\" \"$2\"" || return 1
+        sg input -c "'$HOME/CephalonAI/wakeword/.venv/bin/python' '$HOME/CephalonAI/ptt_record.py' '$TMP_WAV' '$2'" || return 1
 
         echo "📝 Transcribing..."
         PROMPT=$(whisper-cli -m "$WHISPER_MODEL" -f "$TMP_WAV" -nt 2>/dev/null | tr '\n' ' ' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
@@ -88,16 +95,16 @@ cephalonvc() {
             ;;
 
         *"open terminal"*)
-            nohup ptyxis >/dev/null 2>&1 &
+            nohup konsole >/dev/null 2>&1 &
             RESPONSE="Launching a new terminal window."
             ;;
 
-        *"open steam"*)
+        *"open steam"*|*"run steam"*)
             nohup steam >/dev/null 2>&1 &
             RESPONSE="Initializing Steam client."
             ;;
 
-        *"system status"*|*"check temps"*|*"system stats"*)
+        *"system status"*|*"check system"*|*"system stats"*|*"system info"*)
             local LOAD MEM
             LOAD=$(uptime | awk -F'load average:' '{print $2}' | cut -d',' -f1 | xargs)
             MEM=$(free -h | awk '/^Mem:/ {print $3 " used of " $2}')
@@ -109,10 +116,10 @@ cephalonvc() {
             ;;
 
         *"update system"*|*"run system update"*)
-            nohup ptyxis -- bash -c "ujust update; read -p 'Press Enter to close...'" >/dev/null 2>&1 &
+            nohup konsole -- bash -c "ujust update; read -p 'Press Enter to close...'" >/dev/null 2>&1 &
             RESPONSE="Launching Bazzite system update in a new terminal."
             ;;
-        *"stop listening"*|*"shut down listener"*|*"go to sleep"*|*"exit jarvis"*|*"stop jarvis"*)
+        *"stop listening"*|*"shutdown"*|*"go to sleep"*|*"exit atlas"*|*"stop atlas"*|*"goodbye"*)
             local BYE="Deactivating audio sensors. Goodbye, Operator."
             echo -e "🤖 $OLLAMA_MODEL:\n$BYE\n"
             echo "$BYE" \
