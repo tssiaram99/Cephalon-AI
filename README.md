@@ -1,5 +1,5 @@
 This is my personal local AI integration project,
-Using a locally hosted AI of your choosing via Ollama on Linux.
+Using a locally hosted AI of your choosing via llamaccp on Linux.
 
 The current features include:
 
@@ -43,7 +43,7 @@ The current features include:
  10 - Start up at login
     
       - Now runs as a systemd service and starts at login
-      - Ollama pre loads the model into memory for a fast first response
+      - llamaccp pre loads the model into memory for a fast first response
       
  11 - Terminal/systemd handoff
 
