@@ -52,3 +52,12 @@ The current features include:
  12 - Live logs for the systemd service
         
       - While the systemd service is running you can run a command to stream the logs to the terminal
+      
+ 13 - Chromeless HTLM UI HUD widget running in Falkon
+        
+      - Custom HUD in Falkon 
+      - Type prompts directly into the HUD
+      - Open and close the HUD with voice commands
+      - Start and stop systemd service with toggle button
+      - Reset memory button
+      - Visual feedback for current state (listening, recording, responding, offline)

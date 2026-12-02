@@ -10,6 +10,14 @@ from evdev import ecodes
 import numpy as np
 from openwakeword.model import Model
 import fcntl
+import json
+
+def set_hud(state, msg=""):
+    try:
+        with open("/tmp/cephalon_state.json", "w") as f:
+            json.dump({"state": state, "msg": msg}, f)
+    except OSError:
+        pass
 
 lock_file = open("/tmp/cephalon_atlas.lock", "w")
 try:
