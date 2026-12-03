@@ -1,0 +1,19 @@
+[Unit]
+Description=Cephalon / Atlass Voice Assistant
+After=network-online.target pipewire.service pipewire-pulse.service ollama.service
+Wants=ollama.service pipewire-pulse.service
+
+[Service]
+Type=simple
+KillMode=control-group
+TimeoutStopSec=5
+WorkingDirectory=%h/CephalonAI/wakeword
+ExecStart=/usr/bin/sg input -c '%h/CephalonAI/wakeword/.venv/bin/python -u %h/CephalonAI/wakeword/listen.py'
+Environment="PATH=%h/.local/bin:/var/home/linuxbrew/.linuxbrew/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="NO_FASTFETCH=1"
+Restart=on-failure
+RestartPreventExitStatus=99
+RestartSec=3
+
+[Install]
+WantedBy=default.target

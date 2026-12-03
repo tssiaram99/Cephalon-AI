@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Cephalon HUD
+Comment=Launch floating Cephalon HUD window on login
+Exec=/bin/bash -c 'sleep 2 && source ~/.bashrc && jarvis-ui'
+Icon=utilities-terminal
+Terminal=false
+X-KDE-Autostart-Phase=Applications

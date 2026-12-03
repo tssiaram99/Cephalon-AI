@@ -1,0 +1,44 @@
+QMainWindow,
+BrowserWindow,
+TabStackedWidget,
+QStackedWidget,
+QWidget#centralWidget {
+    background: #000000;
+    border: none;
+    margin: 0px;
+    padding: 0px;
+}
+
+QMainWindow::separator,
+QSplitter::handle,
+#navigation-toolbar,
+#navigation-toolbar *,
+NavigationBar,
+NavigationBar *,
+QToolBar,
+QMenuBar,
+QMenuBar::item,
+QStatusBar,
+TabBar,
+TabBar *,
+#tabbar-button-add,
+#tabbar-button-right,
+#tabbar-button-left,
+TabBar::tab,
+TabBar::close-button,
+#tabbar,
+QTabBar,
+QTabBar::tab,
+QTabBar QToolButton {
+    max-height: 0px;
+    max-width: 0px;
+    min-height: 0px;
+    min-width: 0px;
+    height: 0px;
+    width: 0px;
+    padding: 0px;
+    margin: 0px;
+    border: 1px solid #000000;
+    background: #000000;
+    color: #000000;
+}

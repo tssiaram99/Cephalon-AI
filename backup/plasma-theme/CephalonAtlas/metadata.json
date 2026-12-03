@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Theme",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Operator"
+            }
+        ],
+        "Category": "Plasma Theme",
+        "Description": "Chamfered emerald, black, and orange sci-fi HUD theme matching Cephalon Atlas",
+        "Id": "CephalonAtlas",
+        "License": "GPL-3.0",
+        "Name": "Cephalon Atlas",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "5.0"
+}

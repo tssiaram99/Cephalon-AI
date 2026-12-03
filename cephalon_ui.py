@@ -37,11 +37,8 @@ HTML_PAGE = """<!DOCTYPE html>
     border: 1.5px solid #00b875;
     border-top: 1px solid #00e68a;
     box-shadow: inset 0 0 14px rgba(0, 184, 117, 0.12);
-    clip-path: polygon(
-      0% 0%, 100% 0%, 100% calc(100% - 12px),
-      calc(100% - 12px) 100%, 0% 100%
-    );
   }
+
   .hud-frame::before {
     content: "";
     position: absolute;

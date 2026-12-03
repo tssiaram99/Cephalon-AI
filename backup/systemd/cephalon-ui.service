@@ -1,0 +1,13 @@
+[Unit]
+Description=Cephalon HUD Local Web Server
+After=graphical-session.target atlas.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/CephalonAI
+ExecStart=%h/CephalonAI/wakeword/.venv/bin/python %h/CephalonAI/cephalon_ui.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target
