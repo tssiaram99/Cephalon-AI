@@ -1,0 +1,28 @@
+[6dea0875-6d3d-4690-9d7b-4f6d892cb26b]
+Description=Window settings for CEPHALON HUD
+below=true
+belowrule=2
+decocolor=PureBlack
+decocolorrule=2
+decorationpolicy=none
+decorationpolicyrule=2
+ignoregeometry=true
+ignoregeometryrule=2
+layer=below
+layerrule=2
+maxsize=380,230
+maxsizerule=2
+minsize=380,230
+minsizerule=2
+position=8,0
+positionrule=2
+size=380,230
+sizerule=2
+title=CEPHALON HUD
+titlematch=2
+wmclass=org.kde.falkon
+wmclassmatch=2
+
+[General]
+Order=6dea0875-6d3d-4690-9d7b-4f6d892cb26b
+rules=
